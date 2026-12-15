@@ -1,5 +1,9 @@
 # Template Changelog
 
+## 2026-12-14
+
+- Changed: Paperclip pin `v2026.722.0` -> `v2026.1207.0`. Upstream now requires Node >= 24.11 and the server build vendors a prebuilt Runner, so the build and runtime stages moved from `node:22-bookworm` to `node:24-bookworm`, and the build copies the Runner from the published `ghcr.io/paperclipai/paperclip-runner` image (`PAPERCLIP_RUNNER_TAG`) instead of compiling it with Rust. `PAPERCLIP_REF` and `PAPERCLIP_RUNNER_TAG` must be bumped together. **Upgrade note:** the new release runs additional DB migrations on startup. Not yet build-tested on Railway when this entry was written.
+
 ## 2026-09-23
 
 - Docs: documented `PAPERCLIP_OPENCODE_PROVIDERS` (custom OpenCode providers/models as JSON, with `{env:VAR}` placeholder expansion), `PAPERCLIP_OPENCODE_SMALL_MODEL`, and `PAPERCLIP_OPENCODE_PRINT_LOGS` — these are the actual mechanism `opencode_local` reads for "add another model/platform," none of which were previously documented (#13). Also documented that persistent OpenCode logins (`opencode auth login` over `railway ssh`) land in `/paperclip/.config/opencode`, on the volume, and survive redeploys.
