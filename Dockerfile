@@ -24,6 +24,14 @@ RUN pnpm install --frozen-lockfile
 # The server vendors the prebuilt Runner (upstream Dockerfile `build` stage).
 COPY --from=runner-artifacts /runner-package/dist /paperclip/packages/paperclip-runner/dist
 COPY --from=runner-artifacts /runner-package/node_modules/.cache/paperclip-runner-build-inputs.json /paperclip/packages/paperclip-runner/node_modules/.cache/paperclip-runner-build-inputs.json
+# The published Runner was stamped against upstream's Docker context, which
+# .dockerignore trims (tests, docs, ...). This git checkout is untrimmed, so
+# the stamp's input digest cannot match and the vendor step would try to
+# rebuild the Runner with Rust. Re-stamp the prebuilt dist against this tree
+# (begin and finish must share one shell), then require it to be current.
+RUN cd packages/paperclip-runner \
+    && node scripts/record-build-inputs.mjs --begin \
+    && node scripts/record-build-inputs.mjs --finish
 ENV PAPERCLIP_RUNNER_VENDOR_REQUIRE_CURRENT=1
 RUN node server/scripts/prepare-runner-vendor.mjs
 ENV NODE_OPTIONS=--max-old-space-size=4096
